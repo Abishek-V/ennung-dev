@@ -1,0 +1,99 @@
+[project]
+name = "ennung"
+version = "0.0.1"
+description = "Control your Mac by voice. Fully offline. Free and open source."
+readme = "README.md"
+# Python 3.12 is pinned on purpose: kokoro-mlx needs <3.13, mlx-lm needs >=3.11.
+requires-python = ">=3.12,<3.13"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Abishek" }]
+keywords = ["macos", "voice-control", "mlx", "local-llm", "accessibility", "offline"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Environment :: MacOS X",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Desktop Environment",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+
+# Day-one dependencies only: hotkey, mic, speech to text, command model, schemas.
+# macOS-only packages carry a marker so the pure-Python core (safety, brain rules)
+# installs and tests on Linux CI too.
+dependencies = [
+    "pydantic>=2.14",
+    "pyyaml>=6.0",
+    "numpy>=2.2",
+    "sounddevice>=0.5.6; sys_platform == 'darwin'",
+    "parakeet-mlx>=0.8.1; sys_platform == 'darwin'",
+    "mlx-lm>=0.32; sys_platform == 'darwin'",
+    "pyobjc-framework-Quartz>=13.1; sys_platform == 'darwin'",
+    "pyobjc-framework-ApplicationServices>=13.1; sys_platform == 'darwin'",
+]
+
+[project.optional-dependencies]
+# Day 3: accessibility tree and Calendar.
+control = [
+    "pyax>=0.3.4; sys_platform == 'darwin'",
+    "pyobjc-framework-EventKit>=13.1; sys_platform == 'darwin'",
+]
+# Day 5: menu bar and talk-back voice. Note: kokoro-mlx pulls in torch and spaCy through
+# misaki[en], a large install. Measure it on day 5; macOS `say` is the fallback voice.
+ui = [
+    "rumps>=0.4.0; sys_platform == 'darwin'",
+    "kokoro-mlx>=0.1.4; sys_platform == 'darwin'",
+]
+# Day 6: wake word (off by default). End-of-speech uses the Silero ONNX model through
+# onnxruntime, which openwakeword already pulls in. Do not add the silero-vad package:
+# it depends on torch.
+wake = [
+    "openwakeword>=0.6.0; sys_platform == 'darwin'",  # Linux build needs tflite-runtime: no 3.12 wheels
+]
+# Fallback speech to text if Parakeet misbehaves.
+whisper = [
+    "mlx-whisper>=0.4.3; sys_platform == 'darwin'",
+]
+all = ["ennung[control,ui,wake]"]
+
+[project.scripts]
+ennung = "ennung.__main__:main"
+
+# Adapters register here, so a later paid package can add its own without changing the core.
+[project.entry-points."ennung.adapters"]
+# finder = "ennung.adapters.finder:FinderAdapter"     # day 3
+# notes = "ennung.adapters.notes:NotesAdapter"        # day 3
+# calendar = "ennung.adapters.calendar:CalendarAdapter"  # day 3
+# terminal = "ennung.adapters.terminal:TerminalAdapter"  # day 3
+
+[project.urls]
+Homepage = "https://github.com/Abishek-V/ennung-dev"
+Issues = "https://github.com/Abishek-V/ennung-dev/issues"
+
+[dependency-groups]
+dev = ["pytest>=9.0", "ruff>=0.17"]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ennung"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.uv]
+# EnNunG runs on macOS only. Locking for macOS keeps uv from resolving Linux-only
+# wheels (openwakeword's tflite-runtime has none for 3.12). Linux CI can still
+# `pip install -e .` the pure-Python core and run the safety tests.
+environments = ["sys_platform == 'darwin'"]

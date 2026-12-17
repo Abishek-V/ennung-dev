@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Tools
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Models and downloads (models live in ~/.ennung or the Hugging Face cache, never in git)
+models/
+*.safetensors
+*.gguf
+*.onnx
+*.tflite
+*.npz
+
+# Logs and recordings: audit logs, latency logs and voice clips stay on your Mac
+logs/
+*.log
+evals/audio/**/*.wav
+evals/audio/**/*.flac
+evals/audio/**/*.m4a
+evals/results/
+!evals/audio/.gitkeep
+
+# Packaged app (week 2)
+*.app/
+*.dmg
+
+# Local settings and secrets
+.env
+.env.*
+.claude/settings.local.json
