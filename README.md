@@ -13,7 +13,7 @@ AppleScript and keyboard shortcuts. Speech recognition, the language model and t
 run on your Mac. Nothing leaves it.
 
 > **Status: pre-alpha, being built in public.** v0.1.0 is planned for the end of week one.
-> Nothing below the install section works yet.
+> Day 1 is in: hold Right Option, speak, and see the transcript and tool call with timings.
 
 ## Why EnNunG
 
@@ -39,12 +39,16 @@ uv run ennung doctor    # checks permissions, models and app settings
 uv run ennung run       # hold Right Option and speak
 ```
 
+Today (day 1) `ennung run` loads the models, then prints what it heard, the tool call it
+would make and the time each stage took. It doesn't act on anything yet. To try the command
+model without the mic: `uv run ennung plan "open my downloads folder"`.
+
 Or install just the command: `uv tool install git+https://github.com/Abishek-V/ennung-dev`.
 
 Optional extras: `uv sync --extra control` (accessibility tree, Calendar),
 `--extra ui` (menu bar, talk-back voice), `--extra wake` (wake word), or `--all-extras`.
 
-Add `--offline` to `ennung run` to block all network access once the models are downloaded.
+Add `--offline` to `ennung run` to load the models from the local cache only, once they are downloaded.
 
 EnNunG runs from your terminal, so macOS asks you to give Terminal (or iTerm) the Microphone,
 Accessibility and Input Monitoring permissions on first launch. `ennung doctor` walks you

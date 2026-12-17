@@ -66,6 +66,8 @@ hotkey/wake word → mic → VAD → stt (Parakeet)
 - `src/ennung/ui/` menu bar, approval panel, listening overlay
 - `src/ennung/tts/` Kokoro, `say` fallback
 - `src/ennung/config.py` settings in `~/.ennung/config.yaml`
+- `src/ennung/listen.py` the day-1 pipeline; `src/ennung/latency.py` per-stage timings,
+  appended to `~/.ennung/logs/latency.jsonl`
 - `evals/` eval sets and fixtures; `tests/` unit tests; `docs/`; `scripts/`
 
 Models stay loaded between commands. Adapters register through the `ennung.adapters` entry
@@ -133,7 +135,8 @@ The code of record is `src/ennung/safety/levels.py` (`decide()`), tested in
 ```bash
 uv sync                    # add --all-extras for control, ui and wake word
 uv run ennung doctor       # environment, permissions, models
-uv run ennung run          # start listening (add --offline to block the network)
+uv run ennung run          # start listening (add --offline to load models from cache only)
+uv run ennung plan "..."   # typed text to the command model, no mic
 uv run ennung mode deep    # switch mode: easy | balanced | deep | present
 uv run ennung eval intent  # eval sets: intent | e2e | danger | injection | all
 uv run pytest              # unit tests
