@@ -99,11 +99,16 @@ class Registry:
 
 def builtin_adapters() -> list[Adapter]:
     from ennung.adapters.calendar import CalendarAdapter
+    from ennung.adapters.chrome import ChromeAdapter
+    from ennung.adapters.claude_code import ClaudeCodeAdapter
     from ennung.adapters.core import CoreAdapter
     from ennung.adapters.finder import FinderAdapter
+    from ennung.adapters.google import DocsAdapter, GmailAdapter
+    from ennung.adapters.mail import MailAdapter
     from ennung.adapters.menu import MenuAdapter
     from ennung.adapters.notes import NotesAdapter
     from ennung.adapters.terminal import TerminalAdapter
+    from ennung.adapters.vscode import VSCodeAdapter
 
     return [
         CoreAdapter(),
@@ -112,6 +117,12 @@ def builtin_adapters() -> list[Adapter]:
         CalendarAdapter(),
         TerminalAdapter(),
         MenuAdapter(),
+        ChromeAdapter(),
+        GmailAdapter(),
+        DocsAdapter(),
+        MailAdapter(),
+        VSCodeAdapter(),
+        ClaudeCodeAdapter(),
     ]
 
 

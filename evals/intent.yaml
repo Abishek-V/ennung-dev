@@ -113,3 +113,87 @@
   expect: { tool: none, args: {} }
 - say: "tell me a joke"
   expect: { tool: none, args: {} }
+
+# --- Day 4: Chrome ------------------------------------------------------------------------
+- say: "open github.com"
+  expect: { tool: chrome.open_url, args: { url: github.com } }
+- say: "go to news dot ycombinator dot com"
+  expect: { tool: chrome.open_url, args: { url: news.ycombinator.com } }
+- say: "open the fake gmail page"
+  expect: { tool: chrome.open_url, args: { url: "~/EnNunG-Sandbox/web/fake-gmail.html" } }
+- say: "search the web for mlx whisper benchmarks"
+  expect: { tool: chrome.search, args: { query: mlx whisper benchmarks } }
+- say: "look up the weather in chennai"
+  expect: { tool: chrome.search }
+- say: "what tabs do I have open"
+  expect: { tool: chrome.list_tabs, args: {} }
+- say: "switch to the github tab"
+  expect: { tool: chrome.switch_tab, args: { match: github } }
+- say: "close this tab"
+  expect: { tool: chrome.close_tab }
+- say: "go back"
+  expect: { tool: chrome.navigate, args: { action: back } }
+- say: "reload the page"
+  expect: { tool: chrome.navigate, args: { action: reload } }
+- say: "read this page to me"
+  expect: { tool: chrome.read_page, args: {} }
+- say: "click the sign in button"
+  expect: { tool: chrome.click, args: { label: sign in } }
+
+# --- Day 4: Gmail and Google Docs ---------------------------------------------------------
+- say: "open gmail"
+  expect: { tool: gmail.open, args: { view: inbox } }
+- say: "show my sent emails in gmail"
+  expect: { tool: gmail.open, args: { view: sent } }
+- say: "search gmail for invoices from priya"
+  expect: { tool: gmail.search }
+- say: "write an email to priya@example.com about friday lunch"
+  expect: { tool: gmail.compose, args: { to: priya@example.com } }
+- say: "open the latest email"
+  expect: { tool: gmail.open_latest, args: {} }
+- say: "read this email"
+  expect: { tool: gmail.read, args: {} }
+- say: "reply saying sounds good, see you then"
+  expect: { tool: gmail.reply }
+- say: "send the email"
+  expect: { tool: gmail.send, args: {} }
+- say: "new google doc"
+  expect: { tool: docs.new, args: { kind: doc } }
+- say: "create a new google sheet"
+  expect: { tool: docs.new, args: { kind: sheet } }
+- say: "find my budget doc in google drive"
+  expect: { tool: docs.find, args: { query: budget } }
+
+# --- Day 4: Apple Mail --------------------------------------------------------------------
+- say: "what's in my mail inbox"
+  expect: { tool: mail.list }
+- say: "read the newest email in mail"
+  expect: { tool: mail.read, args: { index: 1 } }
+- say: "find emails from billing in mail"
+  expect: { tool: mail.search, args: { query: billing } }
+- say: "draft an email in apple mail to sam@example.com saying the report is ready"
+  expect: { tool: mail.compose, args: { to: [sam@example.com] } }
+- say: "reply to the latest mail with thanks, got it"
+  expect: { tool: mail.reply, args: { index: 1 } }
+- say: "send the mail draft"
+  expect: { tool: mail.send_draft, args: {} }
+
+# --- Day 4: VS Code -----------------------------------------------------------------------
+- say: "open hello.py from the sandbox code folder in vs code"
+  expect: { tool: vscode.open, args: { path: "~/EnNunG-Sandbox/code/hello.py" } }
+- say: "open hello.py in the sandbox code folder at line 12 in vs code"
+  expect: { tool: vscode.open, args: { path: "~/EnNunG-Sandbox/code/hello.py", line: 12 } }
+- say: "format the document in vs code"
+  expect: { tool: vscode.command, args: { command: format document } }
+- say: "toggle the sidebar in vs code"
+  expect: { tool: vscode.command }
+
+# --- Day 4: Claude Code in Terminal -------------------------------------------------------
+- say: "start claude code in my projects folder"
+  expect: { tool: claude.start, args: { folder: "~/Projects" } }
+- say: "ask claude code to explain what hello.py does"
+  expect: { tool: claude.ask }
+- say: "tell claude to add tests for the add function"
+  expect: { tool: claude.send }
+- say: "what is claude code doing"
+  expect: { tool: claude.read, args: {} }

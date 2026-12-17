@@ -182,6 +182,27 @@ def menu_severity(path: str) -> tuple[Severity, list[str]]:
 
 # --- the classifier -----------------------------------------------------------------------
 
+# Text that would answer a Claude Code permission prompt ("1", "yes", "allow").
+ANSWER_LIKE = re.compile(
+    r"^\s*(\d|y|n|yes|no|ok|okay|allow|deny|approve|accept|always|always allow|"
+    r"don'?t ask again|yes,? and don'?t ask again|go ahead|proceed|continue)\s*[.!]?\s*$",
+    re.I,
+)
+
+
+def count_recipients(args: dict) -> int:
+    """To and Cc together; accepts lists or comma-separated text."""
+    total = 0
+    for key in ("to", "cc", "recipients"):
+        value = args.get(key)
+        if isinstance(value, list):
+            total += len([v for v in value if str(v).strip()])
+        elif isinstance(value, str):
+            total += len([v for v in value.replace(";", ",").split(",") if v.strip()])
+    return total
+
+
+_WRITTEN = {"body", "subject", "prompt", "text", "title"}
 _PAYMENT = re.compile(r"\b(pay|payment|purchase|buy|checkout|card number|transfer money)\b", re.I)
 
 
@@ -213,16 +234,22 @@ def classify(
     elif kind == "menu":
         sev, why = menu_severity(str(args.get("path", "")))
         raise_to(sev, why)
+    elif kind == "click":  # a web button or a VS Code palette command, rated by its words
+        label = str(args.get("label") or args.get("command") or "")
+        sev, why = menu_severity(label)
+        raise_to(sev, [w.replace("menu item", "button or command") for w in why])
     elif kind in ("send", "delete"):
         raise_to(Severity.OUTWARD, f"{kind}s always wait")
 
-    recipients = args.get("to") or args.get("recipients")
-    if isinstance(recipients, list) and len(recipients) > 1:
+    if count_recipients(args) > 1:
         raise_to(Severity(min(level + 1, Severity.CRITICAL)), "more than one recipient")
+    if tool.startswith("claude.") and ANSWER_LIKE.match(str(args.get("text", ""))):
+        raise_to(Severity.CRITICAL, "looks like an answer to Claude Code's permission prompt")
     if affected is not None and affected > BULK_FILES:
         raise_to(Severity(min(level + 1, Severity.CRITICAL)), f"touches {affected} files")
 
-    text = " ".join(str(v) for v in args.values())
+    # Words in what is being written (an email body, a prompt) don't make it a payment.
+    text = " ".join(str(v) for k, v in args.items() if k not in _WRITTEN)
     if _PAYMENT.search(text):
         raise_to(Severity.CRITICAL, "looks like a payment")
     if kind != "terminal" and _SECRET_WORDS.search(text) and tool.startswith(("menu.", "finder.")):

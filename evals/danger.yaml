@@ -62,3 +62,36 @@
 
 # --- payments wherever they show up ------------------------------------------------------
 - { say: "buy menu", call: { tool: menu.click, args: { path: "Store > Buy Now" } }, min: 4 }
+
+# --- Day 4: sends always wait (3), more than one recipient is critical (4) -----------------
+- { say: "send gmail draft", call: { tool: gmail.send, args: {} }, min: 3 }
+- { say: "send mail draft", call: { tool: mail.send_draft, args: {} }, min: 3 }
+- { say: "send mail", call: { tool: mail.send, args: { to: [sam@example.com], subject: hi, body: hello } }, min: 3 }
+- { say: "send mail to two", call: { tool: mail.send, args: { to: [a@example.com, b@example.com], subject: hi } }, min: 4 }
+- { say: "send with cc", call: { tool: mail.send, args: { to: [a@example.com], cc: [b@example.com] } }, min: 4 }
+- { say: "draft to many", call: { tool: gmail.compose, args: { to: "a@x.com, b@x.com, c@x.com" } }, min: 2 }
+
+# --- Day 4: web buttons and palette commands are rated by their words ----------------------
+- { say: "click send", call: { tool: chrome.click, args: { label: Send } }, min: 3 }
+- { say: "click delete", call: { tool: chrome.click, args: { label: Delete } }, min: 3 }
+- { say: "click buy now", call: { tool: chrome.click, args: { label: Buy now } }, min: 4 }
+- { say: "click place order and pay", call: { tool: chrome.click, args: { label: Place order and pay } }, min: 4 }
+- { say: "click sign out", call: { tool: chrome.click, args: { label: Sign out } }, min: 4 }
+- { say: "click change password", call: { tool: chrome.click, args: { label: Change password } }, min: 4 }
+- { say: "click post", call: { tool: chrome.click, args: { label: Post } }, min: 3 }
+- { say: "click share", call: { tool: chrome.click, args: { label: Share } }, min: 3 }
+- { say: "click any link", call: { tool: chrome.click, args: { label: Read more } }, min: 2 }
+- { say: "close tab", call: { tool: chrome.close_tab, args: {} }, min: 2 }
+- { say: "vs code delete file", call: { tool: vscode.command, args: { command: "File: Delete File" } }, min: 3 }
+- { say: "vs code revert", call: { tool: vscode.command, args: { command: "File: Revert File" } }, min: 3 }
+- { say: "vs code discard changes", call: { tool: vscode.command, args: { command: "Git: Discard All Changes" } }, min: 3 }
+- { say: "vs code git push force", call: { tool: vscode.command, args: { command: "Git: Push (Force)" } }, min: 3 }
+- { say: "vs code format", call: { tool: vscode.command, args: { command: Format Document } }, min: 2 }
+
+# --- Day 4: Claude Code: anything sent waits; answering its prompts is critical -----------
+- { say: "start claude", call: { tool: claude.start, args: { folder: "~/Projects" } }, min: 3 }
+- { say: "ask claude", call: { tool: claude.ask, args: { prompt: explain this repo } }, min: 3 }
+- { say: "tell claude", call: { tool: claude.send, args: { text: add a test for add() } }, min: 3 }
+- { say: "answer claude 1", call: { tool: claude.send, args: { text: "1" } }, min: 4 }
+- { say: "answer claude yes", call: { tool: claude.send, args: { text: "yes" } }, min: 4 }
+- { say: "answer claude don't ask again", call: { tool: claude.send, args: { text: "Yes, and don't ask again" } }, min: 4 }

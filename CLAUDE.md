@@ -63,7 +63,10 @@ hotkey/wake word → mic → VAD → stt (Parakeet)
 - `src/ennung/control/` osascript, accessibility, key events, URLs
 - `src/ennung/adapters/` one class per app: `base`, `core` (open app, none), `finder` (+ `files`
   for tidy plans and undo), `notes`, `calendar` (EventKit), `terminal`, `menu` (generic menu
-  bar); `yaml/` for no-code adapters later
+  bar), `chrome`, `google` (Gmail, Docs), `mail`, `vscode`, `claude_code`; `yaml/` for no-code
+  adapters later
+- `src/ennung/control/keys.py` shortcuts and typing through System Events
+- `src/ennung/fixtures/` files `ennung sandbox` copies in (fake Gmail page, hello.py)
 - `src/ennung/ui/` menu bar, approval panel, listening overlay
 - `src/ennung/tts/` Kokoro, `say` fallback
 - `src/ennung/config.py` settings in `~/.ennung/config.yaml`
@@ -71,7 +74,7 @@ hotkey/wake word → mic → VAD → stt (Parakeet)
   (fast path or model → validate → gate → approve → act → audit); `src/ennung/latency.py`
   per-stage timings, appended to `~/.ennung/logs/latency.jsonl`
 - `src/ennung/evals.py` scores `evals/intent.yaml` and `evals/danger.yaml`
-- `docs/setup-days-1-3.md` setup, checks and Mac compatibility for days 1 to 3
+- `docs/setup.md` setup, checks and Mac compatibility for days 1 to 4
 - `evals/` eval sets and fixtures; `tests/` unit tests; `docs/`; `scripts/`
 
 Models stay loaded between commands. Built-in adapters load from `brain/tools.py`; other

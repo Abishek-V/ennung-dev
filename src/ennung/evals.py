@@ -39,6 +39,8 @@ def _norm(value: Any) -> Any:
     if isinstance(value, str):
         v = " ".join(value.strip().lower().split()).rstrip("/")
         return v.removesuffix(" app")
+    if isinstance(value, list):
+        return [_norm(v) for v in value]
     return value
 
 

@@ -27,6 +27,8 @@ on run argv
         activate
         if (count of windows) is 0 then
             do script c
+        else if busy of selected tab of front window then
+            do script c -- something is running there (maybe Claude Code): use a new window
         else
             do script c in selected tab of front window
         end if

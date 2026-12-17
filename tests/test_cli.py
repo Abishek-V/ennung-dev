@@ -62,10 +62,13 @@ def test_apps_lists_adapters_and_tools(capsys):
 def test_sandbox_makes_files_once(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(cli, "SANDBOX", tmp_path / "sb")
     assert main(["sandbox"]) == 0
-    first = sorted(p.name for p in (tmp_path / "sb").iterdir())
-    assert len(first) == len(cli.SANDBOX_FILES)
+    sb = tmp_path / "sb"
+    loose = [p for p in sb.iterdir() if p.is_file()]
+    assert len(loose) == len(cli.SANDBOX_FILES)
+    assert "Send" in (sb / "web" / "fake-gmail.html").read_text()
+    assert (sb / "code" / "hello.py").exists()
     assert main(["sandbox", "--bulk"]) == 0
-    assert len(list((tmp_path / "sb").iterdir())) == len(first) + 25
+    assert len([p for p in sb.iterdir() if p.is_file()]) == len(loose) + 25
 
 
 def test_undo_with_nothing_to_undo(tmp_path, monkeypatch, capsys):

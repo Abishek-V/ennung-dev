@@ -68,12 +68,42 @@ RULES: list[Rule] = [
         lambda m: ToolCall(tool="calendar.list_events", args={"day": m["d"]}),
     ),
     (
+        re.compile(r"^(?:open|check|show|go to) (?:my )?(?:gmail|gmail inbox)$"),
+        lambda m: ToolCall(tool="gmail.open", args={"view": "inbox"}),
+    ),
+    (
+        re.compile(
+            r"^(?:create |make |start |open )?(?:a )?new google (?P<k>doc|sheet|slides?|form)$"
+        ),
+        lambda m: ToolCall(
+            tool="docs.new", args={"kind": "slides" if m["k"].startswith("slide") else m["k"]}
+        ),
+    ),
+    (
+        re.compile(r"^open (?:the )?(?:fake|test) (?:gmail|mail|email) page$"),
+        lambda m: ToolCall(
+            tool="chrome.open_url", args={"url": "~/EnNunG-Sandbox/web/fake-gmail.html"}
+        ),
+    ),
+    (
+        re.compile(r"^(?:search (?:google|the web) for|google search) (?P<q>.+)$"),
+        lambda m: ToolCall(tool="chrome.search", args={"query": m["q"]}),
+    ),
+    (
+        # A web address: open github.com, go to news dot ycombinator dot com
+        re.compile(
+            r"^(?:open|go to|visit) (?P<u>(?:https?://)?[a-z0-9-]+(?:(?:\.| dot )[a-z0-9-]+)*"
+            r"(?:\.| dot )(?:com|org|net|io|dev|ai|app|co|in|uk|edu|gov)(?:/\S*)?)$"
+        ),
+        lambda m: ToolCall(tool="chrome.open_url", args={"url": m["u"].replace(" dot ", ".")}),
+    ),
+    (
         # An app name is one to three words with none of the words that start a longer ask.
         re.compile(
             r"^(?:open|launch|start|switch to) "
             r"(?!(?:.* )?(?:and|then|run|in|to|with|for|called|named|new|a|the|my|tab|window|file)"
             r"(?: |$))"
-            r"(?P<app>[a-z][a-z0-9.]*(?: [a-z0-9.]+){0,2}?)(?: app)?$"
+            r"(?P<app>[a-z][a-z0-9]*(?: [a-z0-9]+){0,2}?)(?: app)?$"
         ),
         lambda m: ToolCall(tool="app.open", args={"app": m["app"]}),
     ),

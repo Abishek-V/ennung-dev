@@ -209,8 +209,14 @@ def cmd_undo(args: argparse.Namespace) -> int:
     return 0 if not problems else 1
 
 
+# Day 4 fixtures, copied from the package: a stand-in Gmail page and a small code file.
+SANDBOX_FIXTURES = {"web/fake-gmail.html": "fake-gmail.html", "code/hello.py": "hello.py"}
+
+
 def make_sandbox(root: Path = SANDBOX, bulk: int = 0) -> int:
     """Create the test folder with a mix of file types. Never touches existing files."""
+    from importlib.resources import files as package_files
+
     root.mkdir(parents=True, exist_ok=True)
     made = 0
     names = SANDBOX_FILES + [f"Screenshot bulk {i:02d}.png" for i in range(1, bulk + 1)]
@@ -218,6 +224,13 @@ def make_sandbox(root: Path = SANDBOX, bulk: int = 0) -> int:
         path = root / name
         if not path.exists():
             path.write_text(f"EnNunG sandbox file: {name}\n")
+            made += 1
+    fixtures = package_files("ennung") / "fixtures"
+    for target, source in SANDBOX_FIXTURES.items():
+        path = root / target
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text((fixtures / source).read_text())
             made += 1
     return made
 
@@ -272,7 +285,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         ok = False
     # Day 6: microphone, Accessibility, Input Monitoring, Automation per app,
     # Calendars, model files, Chrome's "Allow JavaScript from Apple Events".
-    print("TODO  permission and model checks arrive on day 6 (see docs/setup-days-1-3.md)")
+    print("TODO  permission and model checks arrive on day 6 (see docs/setup.md)")
     return 0 if ok else 1
 
 

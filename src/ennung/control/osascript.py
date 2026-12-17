@@ -39,4 +39,9 @@ def explain(stderr: str) -> str:
             "EnNunG needs Accessibility permission for menus. In System Settings > Privacy & "
             "Security > Accessibility, turn on your terminal."
         )
+    if "JavaScript through AppleScript is turned off" in stderr or "-1723" in stderr:
+        return (
+            "Chrome blocks page control. In Chrome, turn on View > Developer > Allow JavaScript "
+            "from Apple Events, then try again."
+        )
     return stderr or "osascript failed with no message"
