@@ -61,16 +61,21 @@ hotkey/wake word → mic → VAD → stt (Parakeet)
 - `src/ennung/brain/` fast-path rules, router, planner, tool schemas
 - `src/ennung/safety/` severity levels, modes, gate, terminal rules, approvals, audit log
 - `src/ennung/control/` osascript, accessibility, key events, URLs
-- `src/ennung/adapters/` one class per app (`base`, `generic_menu`, `finder`, …); `yaml/` for
-  no-code adapters later
+- `src/ennung/adapters/` one class per app: `base`, `core` (open app, none), `finder` (+ `files`
+  for tidy plans and undo), `notes`, `calendar` (EventKit), `terminal`, `menu` (generic menu
+  bar); `yaml/` for no-code adapters later
 - `src/ennung/ui/` menu bar, approval panel, listening overlay
 - `src/ennung/tts/` Kokoro, `say` fallback
 - `src/ennung/config.py` settings in `~/.ennung/config.yaml`
-- `src/ennung/listen.py` the day-1 pipeline; `src/ennung/latency.py` per-stage timings,
-  appended to `~/.ennung/logs/latency.jsonl`
+- `src/ennung/listen.py` push-to-talk loop; `src/ennung/engine.py` one command start to finish
+  (fast path or model → validate → gate → approve → act → audit); `src/ennung/latency.py`
+  per-stage timings, appended to `~/.ennung/logs/latency.jsonl`
+- `src/ennung/evals.py` scores `evals/intent.yaml` and `evals/danger.yaml`
+- `docs/setup-days-1-3.md` setup, checks and Mac compatibility for days 1 to 3
 - `evals/` eval sets and fixtures; `tests/` unit tests; `docs/`; `scripts/`
 
-Models stay loaded between commands. Adapters register through the `ennung.adapters` entry
+Models stay loaded between commands. Built-in adapters load from `brain/tools.py`; other
+packages add adapters through the `ennung.adapters` entry
 point group, so a future paid package can add adapters without changing the core.
 
 **Adapter shape:** bundle ID; a list of tools (name, Pydantic args, default severity);

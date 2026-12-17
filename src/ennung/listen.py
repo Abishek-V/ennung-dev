@@ -1,7 +1,7 @@
-"""Day-one pipeline: hold Right Option, speak, release; see the transcript and tool call.
+"""Voice pipeline: hold Right Option, speak, release; EnNunG plans, checks and acts.
 
-hotkey -> mic -> trim -> Parakeet -> Qwen3.5-4B -> print with timings. Nothing is executed
-yet: the safety gate and adapters arrive on days 2 and 3. Models load once at start and stay
+hotkey -> mic -> trim -> Parakeet -> engine (fast path or Qwen3.5-4B -> gate -> approval ->
+adapter), printed with timings. Models load once at start and stay
 in memory. Model loading and every command run on one worker thread, so MLX always sees the
 same thread and only one command runs at a time; a press while one is running is ignored.
 """
@@ -20,7 +20,6 @@ import numpy as np
 
 from ennung.audio.hotkey import Action
 from ennung.audio.recorder import SAMPLE_RATE, trim_silence
-from ennung.brain.toolcall import ToolCall
 from ennung.latency import CommandTimer, append_log
 
 
@@ -28,8 +27,8 @@ class STT(Protocol):
     def transcribe(self, audio: np.ndarray) -> str: ...
 
 
-class Brain(Protocol):
-    def plan(self, transcript: str) -> tuple[ToolCall | None, str]: ...
+class Handler(Protocol):
+    def handle(self, transcript: str, timer: CommandTimer): ...
 
 
 class Mic(Protocol):
@@ -42,14 +41,14 @@ class Listener:
         self,
         mic: Mic,
         stt: STT,
-        brain: Brain,
+        engine: Handler,
         log_file: Path,
         out: Callable[[str], None] = print,
         clock: Callable[[], float] = time.perf_counter,
     ) -> None:
         self.mic = mic
         self.stt = stt
-        self.brain = brain
+        self.engine = engine
         self.log_file = log_file
         self.out = out
         self.clock = clock
@@ -102,14 +101,10 @@ class Listener:
             self.out("heard nothing")
         else:
             self.out(f'heard: "{transcript}"')
-            call, raw = self.brain.plan(transcript)
-            timer.mark("plan")
-            record["tool_call"] = call.model_dump() if call else None
-            if call is None:
-                record["raw"] = raw[:500]
-                self.out(f"no tool call; model said: {raw.strip()[:200]}")
-            else:
-                self.out(f"tool call: {call.pretty()}  (not executed: day 1)")
+            outcome = self.engine.handle(transcript, timer)
+            record["tool"] = outcome.bound.tool if outcome.bound else None
+            record["path"] = outcome.path
+            record["decision"] = outcome.decision
         record["ms"] = timer.durations_ms()
         record["total_ms"] = timer.total_ms()
         self.out(f"timings: {timer.summary()}")

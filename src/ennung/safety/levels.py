@@ -1,7 +1,7 @@
 """Severity levels, approval modes and the gate decision.
 
-This is the day-one skeleton of the gate. Day 2 adds the full severity classifier
-(tool defaults, argument rules, model second opinion) in front of `decide()`.
+`safety.classifier` works out the level of an action (tool default, argument rules, the
+model's second opinion); `decide()` here turns level + mode into run, ask or block.
 """
 
 from __future__ import annotations

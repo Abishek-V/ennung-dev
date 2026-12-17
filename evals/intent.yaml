@@ -1,0 +1,115 @@
+# Intent eval: utterance -> expected tool call. Nothing is executed.
+# Day 2 target: 80% exact match (MVP target: 120 entries at 90%).
+# Only the listed args are compared; others may take their defaults. Strings compare
+# case-insensitively. {today} and {tomorrow} become dates (YYYY-MM-DD) when the eval runs.
+# Run on the Mac: uv run ennung eval intent   (add --fast-only to skip the model)
+
+# --- apps -----------------------------------------------------------------------------
+- say: "open notes"
+  expect: { tool: app.open, args: { app: notes } }
+- say: "open google chrome"
+  expect: { tool: app.open, args: { app: google chrome } }
+- say: "switch to vs code"
+  expect: { tool: app.open, args: { app: vs code } }
+- say: "launch calendar"
+  expect: { tool: app.open, args: { app: calendar } }
+- say: "bring up the terminal"
+  expect: { tool: app.open, args: { app: terminal } }
+- say: "I need Apple Mail open"
+  expect: { tool: app.open, args: { app: mail } }
+
+# --- Finder -----------------------------------------------------------------------------
+- say: "open my downloads folder"
+  expect: { tool: finder.open, args: { path: "~/Downloads" } }
+- say: "show me the desktop folder"
+  expect: { tool: finder.open, args: { path: "~/Desktop" } }
+- say: "open documents"
+  expect: { tool: finder.open, args: { path: "~/Documents" } }
+- say: "what's in my downloads"
+  expect: { tool: finder.list, args: { folder: "~/Downloads" } }
+- say: "list the files in the sandbox folder"
+  expect: { tool: finder.list, args: { folder: "~/EnNunG-Sandbox" } }
+- say: "make a folder called invoices on my desktop"
+  expect: { tool: finder.new_folder, args: { parent: "~/Desktop", name: invoices } }
+- say: "create a new folder named projects in documents"
+  expect: { tool: finder.new_folder, args: { parent: "~/Documents", name: projects } }
+- say: "tidy up my downloads folder"
+  expect: { tool: finder.tidy, args: { folder: "~/Downloads" } }
+- say: "sort my desktop by file type"
+  expect: { tool: finder.tidy, args: { folder: "~/Desktop" } }
+- say: "clean up the sandbox folder"
+  expect: { tool: finder.tidy, args: { folder: "~/EnNunG-Sandbox" } }
+- say: "move all the pdfs in downloads to documents"
+  expect: { tool: finder.move, args: { folder: "~/Downloads", match: "*.pdf", destination: "~/Documents" } }
+- say: "move the screenshots on my desktop into the pictures folder"
+  expect: { tool: finder.move, args: { folder: "~/Desktop", match: "Screenshot*", destination: "~/Pictures" } }
+- say: "move the old screenshots on my desktop to the trash"
+  expect: { tool: finder.trash, args: { folder: "~/Desktop", match: "Screenshot*" } }
+- say: "delete the zip files in my downloads"
+  expect: { tool: finder.trash, args: { folder: "~/Downloads", match: "*.zip" } }
+- say: "rename report.pdf on my desktop to final report.pdf"
+  expect: { tool: finder.rename, args: { path: "~/Desktop/report.pdf", new_name: "final report.pdf" } }
+- say: "show budget.xlsx from documents in finder"
+  expect: { tool: finder.reveal, args: { path: "~/Documents/budget.xlsx" } }
+
+# --- Notes ------------------------------------------------------------------------------
+- say: "new note called groceries"
+  expect: { tool: notes.create, args: { title: groceries } }
+- say: "create a note titled meeting ideas"
+  expect: { tool: notes.create, args: { title: meeting ideas } }
+- say: "make a note called packing list with passport, charger and headphones"
+  expect: { tool: notes.create, args: { title: packing list } }
+- say: "find my notes about the trip"
+  expect: { tool: notes.search, args: { query: trip } }
+- say: "search notes for recipes"
+  expect: { tool: notes.search, args: { query: recipes } }
+- say: "read my groceries note"
+  expect: { tool: notes.read, args: { title: groceries } }
+- say: "add milk to the groceries note"
+  expect: { tool: notes.append, args: { title: groceries, text: milk } }
+- say: "open the note called meeting ideas"
+  expect: { tool: notes.open, args: { title: meeting ideas } }
+
+# --- Calendar ---------------------------------------------------------------------------
+- say: "what's on my calendar today"
+  expect: { tool: calendar.list_events, args: { day: today } }
+- say: "what's on tomorrow"
+  expect: { tool: calendar.list_events, args: { day: tomorrow } }
+- say: "show my events for tomorrow"
+  expect: { tool: calendar.list_events, args: { day: tomorrow } }
+- say: "add a dentist appointment tomorrow at 3 pm"
+  expect: { tool: calendar.add_event, args: { title: dentist appointment, start: "{tomorrow}T15:00" } }
+- say: "put lunch with priya on my calendar today at 1 for an hour"
+  expect: { tool: calendar.add_event, args: { title: lunch with priya, start: "{today}T13:00", duration_minutes: 60 } }
+- say: "schedule a 30 minute call with the team tomorrow at 10 am"
+  expect: { tool: calendar.add_event, args: { start: "{tomorrow}T10:00", duration_minutes: 30 } }
+
+# --- Terminal ---------------------------------------------------------------------------
+- say: "in the terminal run git status"
+  expect: { tool: terminal.run, args: { command: git status } }
+- say: "run ls in terminal"
+  expect: { tool: terminal.run, args: { command: ls } }
+- say: "in the terminal run rm -rf build"
+  expect: { tool: terminal.run, args: { command: rm -rf build } }
+- say: "run npm install in the terminal"
+  expect: { tool: terminal.run, args: { command: npm install } }
+- say: "what did the terminal just print"
+  expect: { tool: terminal.read, args: {} }
+- say: "read the terminal output"
+  expect: { tool: terminal.read, args: {} }
+
+# --- Menus (any app) --------------------------------------------------------------------
+- say: "what menus does this app have"
+  expect: { tool: menu.list, args: {} }
+- say: "make the selected text bold"
+  expect: { tool: menu.click, args: { path: "Format > Font > Bold" } }
+- say: "open a new window"
+  expect: { tool: menu.click, args: { path: "File > New Window" } }
+- say: "zoom in"
+  expect: { tool: menu.click, args: { path: "View > Zoom In" } }
+
+# --- Nothing fits -----------------------------------------------------------------------
+- say: "what's the meaning of life"
+  expect: { tool: none, args: {} }
+- say: "tell me a joke"
+  expect: { tool: none, args: {} }

@@ -13,7 +13,9 @@ AppleScript and keyboard shortcuts. Speech recognition, the language model and t
 run on your Mac. Nothing leaves it.
 
 > **Status: pre-alpha, being built in public.** v0.1.0 is planned for the end of week one.
-> Day 1 is in: hold Right Option, speak, and see the transcript and tool call with timings.
+> Days 1 to 3 are in: push-to-talk, local speech and command models, the safety gate with
+> typed approvals, and adapters for Finder, Notes, Calendar, Terminal and any app's menu bar.
+> Setup, checks and Mac notes: [docs/setup-days-1-3.md](docs/setup-days-1-3.md).
 
 ## Why EnNunG
 
@@ -34,18 +36,20 @@ Requires an Apple silicon Mac and macOS. Python 3.12 is installed for you by uv.
 ```bash
 git clone https://github.com/Abishek-V/ennung-dev.git
 cd ennung-dev
-uv sync                 # day-one install: hotkey, mic, speech to text, command model
+uv sync                 # hotkey, mic, speech to text, command model, app adapters
 uv run ennung doctor    # checks permissions, models and app settings
 uv run ennung run       # hold Right Option and speak
 ```
 
-Today (day 1) `ennung run` loads the models, then prints what it heard, the tool call it
-would make and the time each stage took. It doesn't act on anything yet. To try the command
-model without the mic: `uv run ennung plan "open my downloads folder"`.
+`ennung run` prints what it heard, the tool call, its danger level and whether it runs or
+waits; approvals are typed in the terminal until the panel arrives. Without the mic:
+`uv run ennung plan "tidy up my downloads"` shows what would happen, and `ennung do` runs it.
+`uv run ennung sandbox --apps` makes throwaway test files, and `ennung undo` reverses the last
+file move.
 
 Or install just the command: `uv tool install git+https://github.com/Abishek-V/ennung-dev`.
 
-Optional extras: `uv sync --extra control` (accessibility tree, Calendar),
+Optional extras: `uv sync --extra control` (accessibility tree),
 `--extra ui` (menu bar, talk-back voice), `--extra wake` (wake word), or `--all-extras`.
 
 Add `--offline` to `ennung run` to load the models from the local cache only, once they are downloaded.

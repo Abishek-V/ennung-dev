@@ -1,6 +1,6 @@
 """User settings, kept in ~/.ennung/config.yaml.
 
-Day-one skeleton: defaults only, plus load and save. Model paths, the hotkey and
+Model paths, the hotkey and
 the mode live here so nothing else hard-codes them.
 """
 
@@ -28,6 +28,7 @@ class Config:
     command_model: str = "mlx-community/Qwen3.5-4B-4bit"  # check exact repo id on day 1
     planner_model: str = "mlx-community/Qwen3.5-9B-4bit"  # loaded only for 3+ step plans
     approval_timeout_s: int = 30  # no answer counts as reject
+    model_rating: bool = True  # let the command model raise (never lower) a danger level
     max_steps_per_command: int = 10
     extra: dict = field(default_factory=dict)
 

@@ -246,6 +246,7 @@ dependencies = [
     { name = "parakeet-mlx" },
     { name = "pydantic" },
     { name = "pyobjc-framework-applicationservices" },
+    { name = "pyobjc-framework-eventkit" },
     { name = "pyobjc-framework-quartz" },
     { name = "pyyaml" },
     { name = "sounddevice" },
@@ -256,12 +257,10 @@ all = [
     { name = "kokoro-mlx" },
     { name = "openwakeword" },
     { name = "pyax" },
-    { name = "pyobjc-framework-eventkit" },
     { name = "rumps" },
 ]
 control = [
     { name = "pyax" },
-    { name = "pyobjc-framework-eventkit" },
 ]
 ui = [
     { name = "kokoro-mlx" },
@@ -292,7 +291,7 @@ requires-dist = [
     { name = "pyax", marker = "sys_platform == 'darwin' and extra == 'control'", specifier = ">=0.3.4" },
     { name = "pydantic", specifier = ">=2.14" },
     { name = "pyobjc-framework-applicationservices", marker = "sys_platform == 'darwin'", specifier = ">=13.1" },
-    { name = "pyobjc-framework-eventkit", marker = "sys_platform == 'darwin' and extra == 'control'", specifier = ">=13.1" },
+    { name = "pyobjc-framework-eventkit", marker = "sys_platform == 'darwin'", specifier = ">=13.1" },
     { name = "pyobjc-framework-quartz", marker = "sys_platform == 'darwin'", specifier = ">=13.1" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "rumps", marker = "sys_platform == 'darwin' and extra == 'ui'", specifier = ">=0.4.0" },

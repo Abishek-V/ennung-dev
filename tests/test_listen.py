@@ -4,7 +4,7 @@ import numpy as np
 
 from ennung.audio.hotkey import Action
 from ennung.audio.recorder import SAMPLE_RATE
-from ennung.brain.toolcall import ToolCall
+from ennung.engine import Outcome
 from ennung.latency import CommandTimer
 from ennung.listen import Listener
 
@@ -35,12 +35,19 @@ class FakeSTT:
         return self.text
 
 
-class FakeBrain:
-    def __init__(self, call):
-        self.call = call
+class FakeBound:
+    tool = "app.open"
 
-    def plan(self, transcript):
-        return self.call, "raw output"
+
+class FakeEngine:
+    def __init__(self):
+        self.seen = []
+
+    def handle(self, transcript, timer):
+        self.seen.append(transcript)
+        timer.mark("plan")
+        timer.mark("action")
+        return Outcome(transcript, path="fast", bound=FakeBound(), decision="run")
 
 
 class Clock:
@@ -52,64 +59,51 @@ class Clock:
         return self.t
 
 
-def make(tmp_path, audio, text, call):
+def make(tmp_path, audio, text):
     out = []
     listener = Listener(
-        FakeMic(audio),
-        FakeSTT(text),
-        FakeBrain(call),
-        tmp_path / "latency.jsonl",
-        out=out.append,
-        clock=Clock(),
-    )
+        FakeMic(audio), FakeSTT(text), FakeEngine(), tmp_path / "latency.jsonl",
+        out=out.append, clock=Clock(),
+    )  # fmt: skip
     return listener, out
 
 
-def test_process_prints_transcript_call_and_timings(tmp_path):
-    call = ToolCall(tool="finder.open", args={"path": "~/Downloads"})
-    listener, out = make(tmp_path, speech(), "open my downloads folder", call)
+def test_process_hands_the_transcript_to_the_engine_and_logs(tmp_path):
+    listener, out = make(tmp_path, speech(), "open notes")
     timer = CommandTimer(clock=listener.clock)
     timer.mark("release")
     record = listener.process(speech(), timer)
-    assert 'heard: "open my downloads folder"' in out
-    assert any("finder.open(path='~/Downloads')" in line for line in out)
+    assert 'heard: "open notes"' in out
+    assert listener.engine.seen == ["open notes"]
+    assert record["tool"] == "app.open" and record["path"] == "fast"
     assert out[-1].startswith("timings: transcript")
-    assert record["tool_call"] == {"tool": "finder.open", "args": {"path": "~/Downloads"}}
     logged = json.loads((tmp_path / "latency.jsonl").read_text())
-    assert set(logged["ms"]) == {"transcript", "plan"}
+    assert set(logged["ms"]) == {"transcript", "plan", "action"}
 
 
 def test_silence_skips_models(tmp_path):
-    listener, out = make(tmp_path, np.zeros(SAMPLE_RATE, dtype=np.float32), "x", None)
+    silent = np.zeros(SAMPLE_RATE, dtype=np.float32)
+    listener, out = make(tmp_path, silent, "x")
     timer = CommandTimer(clock=listener.clock)
     timer.mark("release")
-    record = listener.process(np.zeros(SAMPLE_RATE, dtype=np.float32), timer)
-    assert listener.stt.calls == 0
+    record = listener.process(silent, timer)
+    assert listener.stt.calls == 0 and listener.engine.seen == []
     assert "heard nothing" in out
-    assert "tool_call" not in record
-
-
-def test_no_tool_call_shows_model_text(tmp_path):
-    listener, out = make(tmp_path, speech(), "sing me a song", None)
-    timer = CommandTimer(clock=listener.clock)
-    timer.mark("release")
-    listener.process(speech(), timer)
-    assert any(line.startswith("no tool call; model said: raw output") for line in out)
+    assert "tool" not in record
 
 
 def test_press_release_runs_one_command_on_the_worker(tmp_path):
-    call = ToolCall(tool="app.open", args={"app": "Notes"})
-    listener, out = make(tmp_path, speech(), "open notes", call)
+    listener, out = make(tmp_path, speech(), "open notes")
     listener.on_action(Action.PRESS)
     listener.on_action(Action.RELEASE)
     listener.worker.shutdown(wait=True)
     assert listener.mic.started == 1 and listener.mic.stopped == 1
-    assert any("app.open(app='Notes')" in line for line in out)
+    assert listener.engine.seen == ["open notes"]
     assert not listener._busy.locked()
 
 
 def test_chord_cancels_without_running(tmp_path):
-    listener, out = make(tmp_path, speech(), "x", None)
+    listener, out = make(tmp_path, speech(), "x")
     listener.on_action(Action.PRESS)
     listener.on_action(Action.CHORD)
     listener.on_action(Action.RELEASE)
@@ -119,6 +113,6 @@ def test_chord_cancels_without_running(tmp_path):
 
 
 def test_release_without_press_is_ignored(tmp_path):
-    listener, out = make(tmp_path, speech(), "x", None)
+    listener, out = make(tmp_path, speech(), "x")
     listener.on_action(Action.RELEASE)
     assert listener.mic.stopped == 0

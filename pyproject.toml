@@ -30,13 +30,13 @@ dependencies = [
     "mlx-lm>=0.32; sys_platform == 'darwin'",
     "pyobjc-framework-Quartz>=13.1; sys_platform == 'darwin'",
     "pyobjc-framework-ApplicationServices>=13.1; sys_platform == 'darwin'",
+    "pyobjc-framework-EventKit>=13.1; sys_platform == 'darwin'",  # Calendar adapter (day 3)
 ]
 
 [project.optional-dependencies]
-# Day 3: accessibility tree and Calendar.
+# Accessibility tree, for adapters that read on-screen controls (day 4).
 control = [
     "pyax>=0.3.4; sys_platform == 'darwin'",
-    "pyobjc-framework-EventKit>=13.1; sys_platform == 'darwin'",
 ]
 # Day 5: menu bar and talk-back voice. Note: kokoro-mlx pulls in torch and spaCy through
 # misaki[en], a large install. Measure it on day 5; macOS `say` is the fallback voice.
@@ -61,10 +61,9 @@ ennung = "ennung.__main__:main"
 
 # Adapters register here, so a later paid package can add its own without changing the core.
 [project.entry-points."ennung.adapters"]
-# finder = "ennung.adapters.finder:FinderAdapter"     # day 3
-# notes = "ennung.adapters.notes:NotesAdapter"        # day 3
-# calendar = "ennung.adapters.calendar:CalendarAdapter"  # day 3
-# terminal = "ennung.adapters.terminal:TerminalAdapter"  # day 3
+# Built-in adapters (core, finder, notes, calendar, terminal, menu) load directly from
+# ennung.brain.tools.builtin_adapters. Other packages add adapters here, for example:
+# slack = "ennung_slack:SlackAdapter"
 
 [project.urls]
 Homepage = "https://github.com/Abishek-V/ennung-dev"
